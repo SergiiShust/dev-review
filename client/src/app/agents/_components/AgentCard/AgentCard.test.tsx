@@ -34,12 +34,20 @@ function renderWithIntl(ui: React.ReactElement) {
   );
 }
 
-describe("AgentCard (smoke)", () => {
+describe("AgentCard", () => {
   it("renders the agent name, model chip and skill count", () => {
-    renderWithIntl(<AgentCard ag={AGENT} skillCount={3} />);
+    renderWithIntl(<AgentCard ag={AGENT} skillCount={2} />);
     expect(screen.getByText("Security Reviewer")).toBeInTheDocument();
     expect(screen.getByText("gpt-4.1")).toBeInTheDocument();
-    expect(screen.getByText("3 skills")).toBeInTheDocument();
+    expect(screen.getByText("2 skills")).toBeInTheDocument();
+  });
+
+  it("hides the skill badge when the agent has no skills or the count is unknown", () => {
+    renderWithIntl(<AgentCard ag={AGENT} skillCount={0} />);
+    expect(screen.queryByText(/skills/)).not.toBeInTheDocument();
+    cleanup();
+    renderWithIntl(<AgentCard ag={AGENT} />);
+    expect(screen.queryByText(/skills/)).not.toBeInTheDocument();
   });
 
   it("falls back to a translated placeholder when description is empty", () => {

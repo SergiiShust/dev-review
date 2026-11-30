@@ -331,6 +331,8 @@ d('skills (Testcontainers pg)', () => {
 
     const listed = (await app.inject({ method: 'GET', url: '/skills' })).json();
     expect(listed.find((s: { id: string }) => s.id === a.id).agent_count).toBe(1);
+    const agents = (await app.inject({ method: 'GET', url: '/agents' })).json();
+    expect(agents.find((ag: { id: string }) => ag.id === agentId).skill_count).toBe(2);
 
     expect((await app.inject({ method: 'DELETE', url: `/skills/${b.id}` })).statusCode).toBe(200);
     const after = (await app.inject({ method: 'GET', url: `/agents/${agentId}/skills` })).json();
