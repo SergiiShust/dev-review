@@ -1,5 +1,5 @@
 /* AgentCard — model chip, skills count, enabled toggle. Stats are an A5 mount;
-   we render the provider/model + skill count here (hidden when 0). */
+   we render the provider/model + skill count here (shown even at 0; hidden only when unknown). */
 "use client";
 
 import React from "react";
@@ -63,7 +63,7 @@ export function AgentCard({
         <span className="mono" style={s.modelChip(color)}>
           {ag.model}
         </span>
-        {skillCount != null && skillCount > 0 && (
+        {skillCount != null && (
           <Badge color="var(--text-secondary)" icon="Sparkles">
             {t("card.skillCount", { count: skillCount })}
           </Badge>

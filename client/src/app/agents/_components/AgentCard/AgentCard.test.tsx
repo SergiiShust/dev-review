@@ -42,12 +42,17 @@ describe("AgentCard", () => {
     expect(screen.getByText("2 skills")).toBeInTheDocument();
   });
 
-  it("hides the skill badge when the agent has no skills or the count is unknown", () => {
+  it("shows a zero count and uses the singular for one skill", () => {
     renderWithIntl(<AgentCard ag={AGENT} skillCount={0} />);
-    expect(screen.queryByText(/skills/)).not.toBeInTheDocument();
+    expect(screen.getByText("0 skills")).toBeInTheDocument();
     cleanup();
+    renderWithIntl(<AgentCard ag={AGENT} skillCount={1} />);
+    expect(screen.getByText("1 skill")).toBeInTheDocument();
+  });
+
+  it("hides the skill badge only when the count is unknown", () => {
     renderWithIntl(<AgentCard ag={AGENT} />);
-    expect(screen.queryByText(/skills/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/skill/)).not.toBeInTheDocument();
   });
 
   it("falls back to a translated placeholder when description is empty", () => {

@@ -17,8 +17,14 @@ import type { AgentRow, AgentVersionRow, LinkedSkillRow } from './repository.js'
  * implementations.
  */
 
-/** Map a persisted agent row to the public `Agent` DTO. `skillCount` is set by the list endpoint only. */
-export function toAgentDto(row: AgentRow, skillCount?: number): Agent {
+/** Optional extras for `toAgentDto` — an object (not a positional arg) so `rows.map(toAgentDto)` can't leak the array index. */
+export interface ToAgentDtoOptions {
+  /** Linked-skill count; set by the list endpoint only. */
+  skillCount?: number;
+}
+
+/** Map a persisted agent row to the public `Agent` DTO. */
+export function toAgentDto(row: AgentRow, { skillCount }: ToAgentDtoOptions = {}): Agent {
   return {
     id: row.id,
     name: row.name,
