@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client.js';
 import * as t from '../../db/schema.js';
 import type { CiFailOn, Provider, ReviewStrategy } from '@devdigest/shared';
@@ -42,6 +42,12 @@ export interface UpdateAgent {
   enabled?: boolean;
 }
 
+/** An agent row plus how many skills it links. */
+export interface AgentWithSkillCount {
+  agent: AgentRow;
+  skillCount: number;
+}
+
 /** A skill linked to an agent (with its order), joined from agent_skills. */
 export interface LinkedSkillRow {
   skill: typeof t.skills.$inferSelect;
@@ -51,8 +57,15 @@ export interface LinkedSkillRow {
 export class AgentsRepository {
   constructor(private db: Db) {}
 
-  async list(workspaceId: string): Promise<AgentRow[]> {
-    return this.db.select().from(t.agents).where(eq(t.agents.workspaceId, workspaceId));
+  /** All agents in the workspace (oldest first) with their linked-skill count. */
+  async list(workspaceId: string): Promise<AgentWithSkillCount[]> {
+    return this.db
+      .select({ agent: t.agents, skillCount: count(t.agentSkills.skillId) })
+      .from(t.agents)
+      .leftJoin(t.agentSkills, eq(t.agentSkills.agentId, t.agents.id))
+      .where(eq(t.agents.workspaceId, workspaceId))
+      .groupBy(t.agents.id)
+      .orderBy(asc(t.agents.createdAt), asc(t.agents.id));
   }
 
   async listEnabled(workspaceId: string): Promise<AgentRow[]> {

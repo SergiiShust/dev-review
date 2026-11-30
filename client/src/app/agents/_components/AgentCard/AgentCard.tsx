@@ -1,5 +1,5 @@
 /* AgentCard — model chip, skills count, enabled toggle. Stats are an A5 mount;
-   we render the provider/model + skill count here. */
+   we render the provider/model + skill count here (shown even at 0; hidden only when unknown). */
 "use client";
 
 import React from "react";
